@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smart Utility Hub</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root{
+  --bg:#f4f6f8; --text:#111; --card:#fff; --primary:#1e3a8a;
+}
+.dark{
+  --bg:#020617; --text:#e5e7eb; --card:#1f2937; --primary:#3b82f6;
+}
+body{margin:0;font-family:Arial;background:var(--bg);color:var(--text);}
+header{background:var(--primary);color:#fff;padding:15px;text-align:center;}
+nav{background:#020617;padding:8px;text-align:center;}
+nav button{margin:3px;padding:7px 12px;border:none;border-radius:4px;background:var(--primary);color:#fff;cursor:pointer}
+section{display:none;max-width:900px;margin:20px auto;background:var(--card);padding:20px;border-radius:8px}
+section.active{display:block}
+input,textarea{width:100%;padding:8px;margin:6px 0}
+.action{padding:7px 14px;background:var(--primary);color:#fff;border:none;cursor:pointer}
+footer{text-align:center;padding:10px;background:#020617;color:#fff}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Smart Utility Hub</h1>
+<p>Office • School • Productivity</p>
+<button class="action" onclick="toggleMode()">Dark / Light</button>
+</header>
+
+<nav id="menu" style="display:none">
+<button onclick="show('calc')">Calculator</button>
+<button onclick="show('percent')">Percentage</button>
+<button onclick="show('todo')">To-Do</button>
+<button onclick="show('resume')">Resume</button>
+<button onclick="show('invoice')">Invoice</button>
+<button onclick="show('convert')">Converter</button>
+<button onclick="show('letters')">Letters</button>
+<button onclick="logout()">Logout</button>
+</nav>
+
+<!-- LOGIN -->
+<section id="login" class="active">
+<h2>Login / Signup</h2>
+<input id="user" placeholder="Username">
+<input id="pass" type="password" placeholder="Password">
+<button class="action" onclick="login()">Login / Signup</button>
+<p id="loginMsg"></p>
+</section>
+
+<!-- Calculator -->
+<section id="calc">
+<h2>Calculator</h2>
+<input id="a" type="number" placeholder="Number 1">
+<input id="b" type="number" placeholder="Number 2">
+<button class="action" onclick="calc('+')">+</button>
+<button class="action" onclick="calc('-')">-</button>
+<button class="action" onclick="calc('*')">*</button>
+<button class="action" onclick="calc('/')">/</button>
+<p id="cres"></p>
+</section>
+
+<!-- Percentage -->
+<section id="percent">
+<h2>Percentage Calculator</h2>
+<input id="obt" type="number" placeholder="Marks obtained">
+<input id="tot" type="number" placeholder="Total marks">
+<button class="action" onclick="percentage()">Calculate</button>
+<p id="pres"></p>
+</section>
+
+<!-- ToDo -->
+<section id="todo">
+<h2>To-Do List</h2>
+<input id="task" placeholder="New task">
+<button class="action" onclick="addTask()">Add</button>
+<ul id="tasks"></ul>
+</section>
+
+<!-- Resume -->
+<section id="resume">
+<h2>Resume Builder</h2>
+<input placeholder="Name">
+<input placeholder="Email">
+<input placeholder="Phone">
+<textarea placeholder="Skills"></textarea>
+<textarea placeholder="Experience"></textarea>
+<button class="action" onclick="printPDF()">Export PDF</button>
+</section>
+
+<!-- Invoice -->
+<section id="invoice">
+<h2>Invoice Generator</h2>
+<input placeholder="Client Name">
+<input placeholder="Item">
+<input type="number" placeholder="Amount">
+<button class="action" onclick="printPDF()">Export PDF</button>
+</section>
+
+<!-- Converter -->
+<section id="convert">
+<h2>Unit Converter (KM → M)</h2>
+<input id="km" type="number" placeholder="Kilometers">
+<button class="action" onclick="convert()">Convert</button>
+<p id="convres"></p>
+</section>
+
+<!-- Letters -->
+<section id="letters">
+<h2>Office Leave Letter</h2>
+<textarea rows="10">
+To  
+The Manager  
+
+Subject: Leave Application  
+
+Respected Sir/Madam,  
+I request leave for personal reasons.  
+
+Thanking you.  
+Yours sincerely
+</textarea>
+<button class="action" onclick="printPDF()">Export PDF</button>
+</section>
+
+<footer>© 2025 Smart Utility Hub</footer>
+
+<script>
+function show(id){
+document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+}
+function toggleMode(){document.body.classList.toggle("dark");}
+function calc(op){
+let x=+a.value,y=+b.value;
+let r=op=='+'?x+y:op=='-'?x-y:op=='*'?x*y:x/y;
+cres.innerText="Result: "+r;
+}
+function percentage(){
+pres.innerText=((obt.value/tot.value)*100).toFixed(2)+" %";
+}
+function addTask(){
+let li=document.createElement("li");
+li.innerText=task.value;
+tasks.appendChild(li);
+saveTasks();
+task.value="";
+}
+function saveTasks(){
+localStorage.setItem("tasks",tasks.innerHTML);
+}
+function loadTasks(){
+tasks.innerHTML=localStorage.getItem("tasks")||"";
+}
+function convert(){convres.innerText=(km.value*1000)+" meters";}
+function printPDF(){window.print();}
+
+/* LOGIN SYSTEM */
+function login(){
+if(!user.value||!pass.value){loginMsg.innerText="Fill all fields";return;}
+localStorage.setItem("user",user.value);
+document.getElementById("login").style.display="none";
+menu.style.display="block";
+show("calc");
+loadTasks();
+}
+function logout(){
+localStorage.removeItem("user");
+location.reload();
+}
+if(localStorage.getItem("user")){
+document.getElementById("login").style.display="none";
+menu.style.display="block";
+show("calc");
+loadTasks();
+}
+</script>
+
+</body>
+</html>
